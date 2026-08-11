@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>روليت - عجلة ترفيهية</title>
+<style>
+:root{--bg:#080c17;--panel:#141b2d;--line:#344263;--purple:#6041df}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#202a4a 0,#080c17 52%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.app{width:min(520px,100%);margin:auto;padding:14px 14px 28px}
+h1{text-align:center;font-size:40px;margin:0 0 12px}
+.panel{background:rgba(20,27,45,.97);border:1px solid var(--line);border-radius:25px;padding:14px;box-shadow:0 15px 40px #0009}
+.stats{display:flex;gap:9px}.stat{flex:1;text-align:center;background:#090e1a;border-radius:16px;padding:10px}
+.num{font-size:26px;font-weight:900}.label{font-size:12px;color:#aeb8d4}
+.wheelbox{position:relative;width:min(88vw,390px);aspect-ratio:1;margin:18px auto}
+.pointer{position:absolute;z-index:20;left:50%;top:-3px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid #fff;filter:drop-shadow(0 2px 3px #000)}
+.wheel{position:absolute;inset:0;border-radius:50%;border:7px solid #fff;overflow:hidden;box-shadow:0 12px 28px #000b;transition:transform 4.5s cubic-bezier(.12,.72,.12,1);background:conic-gradient(#cf3853 0 45deg,#e58a2e 45deg 90deg,#d3b02b 90deg 135deg,#43a76a 135deg 180deg,#2983aa 180deg 225deg,#7d50b2 225deg 270deg,#bd4f88 270deg 315deg,#7a563f 315deg 360deg)}
+.spoke{position:absolute;left:50%;top:50%;height:50%;width:2px;background:#fff;transform-origin:bottom}
+.s1{transform:rotate(0)}.s2{transform:rotate(45deg)}.s3{transform:rotate(90deg)}.s4{transform:rotate(135deg)}.s5{transform:rotate(180deg)}.s6{transform:rotate(225deg)}.s7{transform:rotate(270deg)}.s8{transform:rotate(315deg)}
+.item{position:absolute;left:35%;top:6%;width:30%;text-align:center;font-weight:900;line-height:1.05;transform-origin:50% 160px}
+.item b{display:block;font-size:29px}.item span{font-size:13px}
+.i1{transform:rotate(22.5deg)}.i2{transform:rotate(67.5deg)}.i3{transform:rotate(112.5deg)}.i4{transform:rotate(157.5deg)}.i5{transform:rotate(202.5deg)}.i6{transform:rotate(247.5deg)}.i7{transform:rotate(292.5deg)}.i8{transform:rotate(337.5deg)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#101729;border:5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+.timer{text-align:center;font-size:40px;font-weight:900;margin:0 0 8px}.timer small{font-size:13px;color:#aeb8d4}
+.auto{text-align:center;font-size:12px;color:#9eabd0;margin-bottom:10px}
+.coins{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.coin{border:1px solid #46557c;border-radius:14px;background:#202a48;color:#fff;padding:13px;font-size:17px;font-weight:900}
+.coin.selected{background:var(--purple);border-color:#a99cff;box-shadow:0 0 0 2px #7c6bef55}
+#msg{text-align:center;min-height:42px;padding:10px 4px;font-size:17px;font-weight:900}
+#reset{display:block;margin:4px auto 0;border:0;background:transparent;color:#9da9c8;font-size:12px;padding:7px}
+.note{text-align:center;color:#7f8bad;font-size:10px;line-height:1.5;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🎡 روليت</h1>
+<div class="panel">
+<div class="stats">
+<div class="stat"><div id="score" class="num">1000</div><div class="label">النقاط المجانية</div></div>
+<div class="stat"><div id="round" class="num">1</div><div class="label">الجولة</div></div>
+</div>
+
+<div class="wheelbox">
+<div class="pointer"></div>
+<div id="wheel" class="wheel">
+<div class="spoke s1"></div><div class="spoke s2"></div><div class="spoke s3"></div><div class="spoke s4"></div>
+<div class="spoke s5"></div><div class="spoke s6"></div><div class="spoke s7"></div><div class="spoke s8"></div>
+<div class="item i1"><b>🍉</b><span>بطيخ ×5</span></div>
+<div class="item i2"><b>🍊</b><span>برتقال ×5</span></div>
+<div class="item i3"><b>🍎</b><span>تفاح ×5</span></div>
+<div class="item i4"><b>🥬</b><span>خس ×5</span></div>
+<div class="item i5"><b>🐟</b><span>سمك ×10</span></div>
+<div class="item i6"><b>🍔</b><span>همبركر ×15</span></div>
+<div class="item i7"><b>🍤</b><span>جمبري ×25</span></div>
+<div class="item i8"><b>🍗</b><span>دجاج ×45</span></div>
+<div class="center">روليت</div>
+</div>
+</div>
+
+<div id="timer" class="timer">30 <small>ثانية</small></div>
+<div class="auto">🔄 دوران تلقائي كل 30 ثانية</div>
+
+<div class="coins">
+<button class="coin selected" data-value="20">20 نقطة</button>
+<button class="coin" data-value="100">100 نقطة</button>
+<button class="coin" data-value="1000">1000 نقطة</button>
+<button class="coin" data-value="5000">5000 نقطة</button>
+</div>
+
+<div id="msg">اختر النقاط — العجلة تدور تلقائيًا عند انتهاء العداد</div>
+<button id="reset">إعادة النقاط إلى 1000</button>
+<div class="note">لعبة ترفيهية فقط. النقاط افتراضية ولا تُشترى أو تُستبدل بأموال.</div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var score=1000, selected=20, round=1, rotation=0, spinning=false;
+var timer=30, timerId=null, spinTimer=null;
+var scoreEl=document.getElementById("score"),roundEl=document.getElementById("round");
+var timerEl=document.getElementById("timer"),msg=document.getElementById("msg");
+var wheel=document.getElementById("wheel");
+var mult=[5,5,5,5,10,15,25,45];
+var names=["🍉 بطيخ","🍊 برتقال","🍎 تفاح","🥬 خس","🐟 سمك","🍔 همبركر","🍤 جمبري","🍗 دجاج"];
+
+document.querySelectorAll(".coin").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  if(spinning)return;
+  document.querySelectorAll(".coin").forEach(function(x){x.classList.remove("selected")});
+  btn.classList.add("selected"); selected=Number(btn.dataset.value);
+  msg.textContent="تم اختيار "+selected+" نقطة";
+ });
+});
+
+function showTime(){timerEl.innerHTML=timer+" <small>ثانية</small>";}
+function startClock(){
+ clearInterval(timerId);timer=30;showTime();
+ timerId=setInterval(function(){
+  timer--;showTime();
+  if(timer<=0){
+   clearInterval(timerId);timer=30;showTime();spin();
+  }
+ },1000);
+}
+
+function spin(){
+ if(spinning)return;
+ if(score<selected){
+  msg.textContent="النقاط غير كافية — أعد النقاط من الزر أسفل الشاشة";
+  return;
+ }
+ spinning=true;
+ score-=selected;scoreEl.textContent=score;
+
+ var win=Math.floor(Math.random()*8);
+ var target=360-(win*45+22.5);
+ var extra=2160+Math.floor(Math.random()*1080);
+ rotation+=extra+((target-(rotation%360)+360)%360);
+ wheel.style.transform="rotate("+rotation+"deg)";
+
+ msg.textContent="العجلة تدور… 🎡";
+ setTimeout(function(){
+  var gain=selected*mult[win];
+  /*
+   * ضربة الحظ نادرة: 1% فقط.
+   * البطيخ = ضربة حظ للفواكه.
+   * السمك = ضربة حظ للحوم.
+   */
+  var lucky=Math.random()<0.01;
+  if(lucky && win===0){
+   gain=selected*(5+5+5+5);
+   msg.textContent="🍀 ضربة حظ الفواكه! المكافأة "+gain+" نقطة";
+  }else if(lucky && win===4){
+   gain=selected*(10+15+25+45);
+   msg.textContent="🍀 ضربة حظ اللحوم! المكافأة "+gain+" نقطة";
+  }else{
+   msg.textContent=names[win]+" — ×"+mult[win]+" — المكافأة "+gain+" نقطة";
+  }
+  score+=gain;scoreEl.textContent=score;round++;roundEl.textContent=round;
+  spinning=false;
+  startClock();
+ },4700);
+}
+
+document.getElementById("reset").addEventListener("click",function(){
+ if(spinning)return;
+ score=1000;scoreEl.textContent=score;msg.textContent="تمت إعادة النقاط إلى 1000";
+});
+startClock();
+})();
+</script>
+</body>
+</html>
